@@ -1,4 +1,3 @@
-import { themes,setTheme } from './themes.js?v=company-4';
 import { company,createRequest,requestMailto } from './company.js?v=catalog-5';
 
 const root=document.documentElement;
@@ -8,9 +7,6 @@ const motionToggle=document.querySelector('#motion-toggle');
 function showMode(){const active=root.dataset.motion!=='reduced';motionToggle.textContent='Движение: '+(active?'вкл':'выкл');motionToggle.setAttribute('aria-pressed',String(active));}
 showMode();
 motionToggle.addEventListener('click',()=>{root.dataset.motion=root.dataset.motion==='reduced'?'full':'reduced';try{localStorage.setItem('vertical-motion',root.dataset.motion)}catch{}showMode();window.dispatchEvent(new Event('motionchange'));});
-
-setTheme(themes[root.dataset.theme]?root.dataset.theme:'red',{persist:false,updateUrl:false});
-document.querySelectorAll('[data-color]').forEach(button=>button.addEventListener('click',()=>setTheme(button.dataset.color)));
 
 const menu=document.querySelector('#mobile-menu'),menuToggle=document.querySelector('#menu-toggle');
 function closeMenu(){menu.hidden=true;menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Открыть меню');}

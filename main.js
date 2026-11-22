@@ -6,8 +6,8 @@ import { selectQuality, renderRatio } from './quality.js?v=clarity-3';
 import { batchStatic } from './batch-static.js';
 import { createMonitor } from './perf-monitor.js?v=clarity-3';
 import { createCorridorLights } from './corridor-lights.js';
-import { createCabinLayout } from './cabin-layout.js';
-import { getTheme } from './themes.js?v=company-4';
+import { createCabinLayout } from './cabin-layout.js?v=floors-6';
+import { redPalette as palette } from './themes.js?v=floors-6';
 
 const $=selector=>document.querySelector(selector);
 const hero=$('#experience'),canvas=$('#world');
@@ -22,26 +22,70 @@ let reducedMotion=document.documentElement.dataset.motion==='reduced';
 const mobile=()=>innerWidth<800;
 const portraitView=()=>viewWidth<viewHeight;
 const compactView=()=>portraitView()&&viewWidth<850;
+const dockedPanel = matchMedia('(orientation: landscape) and (max-height: 640px)');
 const cameraDistance=()=>compactView()?Math.max(1.9,2.65/(2*Math.tan(THREE.MathUtils.degToRad(64/2))*camera.aspect)-1.6):1.45;
-const floors=[
- {label:'Главная',kicker:'ЛИФТ МОНТАЖ СЕРВИС',lines:['Уверенность.','На каждом','этаже.'],body:['Поставка и монтаж лифтового оборудования.','Обслуживание и модернизация.'],action:'Наши услуги',anchor:'#services'},
- {label:'Услуги',kicker:'ВЕСЬ ПУТЬ ЛИФТА',lines:['Один партнёр.','Весь путь','лифта.'],body:['Поставка и монтаж','Техническое обслуживание','Модернизация оборудования'],action:'Выбрать услугу',anchor:'#services'},
- {label:'Компания',kicker:'СИЛЬНАЯ ИНЖЕНЕРНАЯ ОСНОВА',lines:['Из Сибири.','По всей','России.'],body:['Представители ЩЛЗ и Могилёвского завода.','Комплексный подход к лифтовым проектам.'],action:'О компании',anchor:'#approach'},
- {label:'Контакты',kicker:'ОБСУДИМ ВАШ ПРОЕКТ',lines:['Обсудим','ваш','проект.'],body:['8 952 907-83-66','maxotin08@mail.ru','Новосибирск, ул. Гоголя, 237'],action:'Связаться с нами',anchor:'#contact'}
-];
+const floors = [
+  {label: 'Главная', kicker: 'ЛИФТ МОНТАЖ СЕРВИС', lines: ['Уверенность.', 'На каждом', 'этаже.'],
+    body: ['Поставка и монтаж лифтового оборудования.', 'Обслуживание и модернизация.'],
+    mobileBody: ['Поставка и монтаж лифтов.', 'Обслуживание и модернизация.'],
+    action: 'Наши услуги', anchor: '#services'},
+  {label: 'Поставка', lines: ['Поставка', 'лифтов.'],
+    body: ['Подберём оборудование под ваш объект.', 'Согласуем комплектацию и поставку.'],
+    action: 'Подробнее о поставке', anchor: '#supply'},
+  {label: 'Монтаж', lines: ['Монтаж', 'лифтов.'],
+    body: ['Подготовим объект, установим лифт', 'и выполним пусконаладку.'],
+    action: 'Подробнее о монтаже', anchor: '#installation'},
+  {label: 'Обслуживание', lines: ['Техническое', 'обслуживание.'],
+    body: ['Плановые осмотры, профилактика', 'и техническое сопровождение.'],
+    action: 'Подробнее об услуге', anchor: '#maintenance'},
+  {label: 'Модернизация', lines: ['Обновление', 'лифтов.'],
+    body: ['Оценим состояние оборудования', 'и подберём решение для обновления.'],
+    action: 'Подробнее об услуге', anchor: '#modernization'},
+  {label: 'Каталог', lines: ['Каталог', 'оборудования.'],
+    body: ['Лифты и варианты отделки кабин.', 'Каталог доступен в PDF.'],
+    action: 'Открыть раздел', anchor: '#catalog'},
+  {label: 'Объекты', lines: ['Объекты'], body: ['Фото проектов появятся здесь.'],
+    action: 'Смотреть объекты', anchor: '#objects'},
+  {label: 'Компания', kicker: 'КОМПАНИЯ', lines: ['Из Сибири.', 'По всей', 'России.'],
+    body: ['Представители ЩЛЗ и Могилёвского завода.', 'Комплексный подход к лифтовым проектам.'],
+    mobileBody: ['Представители ЩЛЗ', 'и Могилёвского завода.', 'Работаем по всей России.'],
+    action: 'О компании', anchor: '#approach'},
+  {label: 'Этапы работ', lines: ['Этапы', 'работ.'],
+    body: ['Обсуждение задачи, подбор лифта,', 'согласование и монтаж.'],
+    action: 'Как мы работаем', anchor: '#process'},
+  {label: 'Контакты', kicker: 'ОБСУДИМ ВАШ ПРОЕКТ', lines: ['Обсудим', 'ваш', 'проект.'],
+    body: ['8 952 907-83-66', 'maxotin08@mail.ru', 'Новосибирск, ул. Гоголя, 237'],
+    mobileBody: ['8 952 907-83-66', 'maxotin08@mail.ru', 'Новосибирск, Гоголя, 237'],
+    action: 'Связаться с нами', anchor: '#contact'}
+].map((floor, index) => ({...floor, number: String(index + 1).padStart(2, '0')}));
 let renderer,model,mirror,textGroup,veil,screenPlane,frontLight,panelBrand;
-let controls=[],leds=[],textLayers=[];
+let leds=[],textLayers=[];
 let selected=0,targetFloor=0,trip=null,revealStart=0,phase='loading';
 let sceneTime=0,heroVisible=true,displayTime=0,lastDisplay=-1;
 let pointer={x:0,y:0},drift={x:0,y:0};
 let lastPortrait=mobile(),loadingValue=0;
-window.addEventListener('motionchange',()=>{reducedMotion=document.documentElement.dataset.motion==='reduced';revealStart=sceneTime+(reducedMotion?-5:.15);requestRender();});
-const navButtons=[...document.querySelectorAll('[data-floor]')];
+window.addEventListener('motionchange',()=>{
+  reducedMotion = document.documentElement.dataset.motion === 'reduced';
+  if (reducedMotion && trip) chooseFloor(targetFloor);
+  revealStart = sceneTime + (reducedMotion ? -5 : .15);
+  requestRender();
+});
+const floorPanel = $('#physical-nav');
+const wallAction = $('#wall-action');
+const tooltip = $('#tooltip');
+const navButtons = floors.map((floor, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.floor = index;
+  button.textContent = floor.number;
+  button.setAttribute('aria-label', `${floor.number} — ${floor.label}`);
+  button.setAttribute('aria-pressed', String(index === 0));
+  floorPanel.append(button);
+  return button;
+});
 const tmp=new THREE.Vector3();
 const camera=new THREE.PerspectiveCamera(61,1,.05,150);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#090e0b');scene.fog=new THREE.FogExp2('#090e0b',.016);
-let palette=getTheme().scene;
-window.addEventListener('themechange',()=>{applySceneTheme();requestRender();});
 const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
 const easeOut=t=>1-Math.pow(1-clamp(t,0,1),4);
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -64,25 +108,46 @@ function replayDoors(){
 }
 $('#replay').addEventListener('click',replayDoors);
 $('#brand').addEventListener('click',()=>{if(selected!==0)chooseFloor(0)});
-$('#wall-action').addEventListener('click',()=>document.querySelector(floors[selected].anchor).scrollIntoView({behavior:reducedMotion?'instant':'smooth'}));
 navButtons.forEach((button,i)=>{
- button.addEventListener('click',()=>chooseFloor(i));
- button.addEventListener('pointerenter',()=>{const rect=button.getBoundingClientRect(),hr=hero.getBoundingClientRect();$('#tooltip').textContent=floors[i].label;$('#tooltip').style.left=rect.left-hr.left-90+'px';$('#tooltip').style.top=rect.top-hr.top+6+'px';$('#tooltip').hidden=false});
- button.addEventListener('pointerleave',()=>$('#tooltip').hidden=true);
+  function showLabel() {
+    const rect = button.getBoundingClientRect(), heroRect = hero.getBoundingClientRect();
+    tooltip.textContent = floors[i].label;
+    tooltip.hidden = false;
+    tooltip.style.left = Math.max(8, rect.left - heroRect.left - tooltip.offsetWidth - 8) + 'px';
+    tooltip.style.top = rect.top - heroRect.top + 6 + 'px';
+  }
+  button.addEventListener('click', () => chooseFloor(i));
+  button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') showLabel(); });
+  button.addEventListener('focus', () => { if (button.matches(':focus-visible')) showLabel(); });
+  button.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+  button.addEventListener('blur', () => { tooltip.hidden = true; });
 });
 canvas.addEventListener('pointermove',event=>{if(quality.mobile)return;const rect=hero.getBoundingClientRect();pointer.x=(event.clientX/viewWidth-.5)*2;pointer.y=((event.clientY-rect.top)/viewHeight-.5)*2;requestRender()},{passive:true});
 canvas.addEventListener('pointerleave',()=>{pointer.x=0;pointer.y=0});
-window.addEventListener('keydown',event=>{if(phase==='inside'&&heroVisible&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&/^[1-4]$/.test(event.key))chooseFloor(Number(event.key)-1)});
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (phase === 'inside' && heroVisible && !event.target.closest('input,textarea,select,[contenteditable]') && /^[0-9]$/.test(event.key)) {
+    chooseFloor(event.key === '0' ? 9 : Number(event.key) - 1);
+  }
+});
 new IntersectionObserver(entries=>{const entry=entries[0];heroVisible=entry.isIntersecting&&entry.intersectionRatio>.10;if(heroVisible)requestRender();else suspend('offscreen')},{threshold:[0,.10,.15,.5]}).observe(hero);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend('hidden');else requestRender()});
 window.addEventListener('scroll',()=>{scrollUntil=performance.now()+140;if(quality.mobile&&heroVisible)requestRender()},{passive:true});
 
-function updateAccessible(i){const data=floors[i];$('#accessible-title').textContent=data.lines.join(' ');$('#accessible-description').textContent=data.body.join(' ');$('#floor-readout').textContent=`0${i+1} — ${data.label.toUpperCase()}`;$('#wall-action').setAttribute('aria-label',data.action);navButtons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));}
+function updateAccessible(i) {
+  const floor = floors[i];
+  $('#accessible-title').textContent = floor.lines.join(' ');
+  $('#accessible-description').textContent = floor.body.join(' ');
+  $('#floor-readout').textContent = `${floor.number} — ${floor.label.toUpperCase()}`;
+  wallAction.setAttribute('aria-label', floor.action);
+  wallAction.href = floor.anchor;
+  navButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(i === index)));
+}
 function chooseFloor(i){
  if(phase!=='inside'||i===selected&&!trip)return;
- $('#tooltip').hidden=true;
- if(reducedMotion){selected=i;buildText(i);revealStart=sceneTime-5;drawDisplay(i);reflectionDirty=true;requestRender();return;}
- targetFloor=i;trip={start:sceneTime,switched:false,direction:i>=selected?1:-1};$('#tooltip').hidden=true;reflectionDirty=true;requestRender();
+ tooltip.hidden=true;
+ if(reducedMotion){trip=null;selected=i;buildText(i);revealStart=sceneTime-5;reflectionDirty=true;requestRender();return;}
+ targetFloor=i;trip={start:sceneTime,switched:false,direction:i>=selected?1:-1};reflectionDirty=true;requestRender();
 }
 
 const textVertex=`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
@@ -93,25 +158,58 @@ const textFragment=`uniform sampler2D uMap;uniform float uReveal;uniform float u
  }`;
 function disposeText(){textLayers.forEach(layer=>{layer.mesh.material.uniforms.uMap.value.dispose();layer.mesh.material.dispose();layer.mesh.geometry.dispose();textGroup.remove(layer.mesh)});textLayers=[];}
 function makeText(text,fontSize,role,top,delay,type='normal'){
- const scale=2.58/1800,height=Math.ceil(fontSize*1.65);
+ const height=Math.ceil(fontSize*1.65);
  const measure=document.createElement('canvas').getContext('2d');measure.font=`${type==='kicker'?500:400} ${fontSize}px Manrope`;
  const width=Math.min(1600,Math.ceil(measure.measureText(text).width+28));
- const c=document.createElement('canvas');c.width=Math.ceil(width*quality.textScale);c.height=Math.ceil(height*quality.textScale);const ctx=c.getContext('2d');ctx.scale(quality.textScale,quality.textScale);ctx.font=`${type==='kicker'?500:400} ${fontSize}px Manrope`;ctx.textBaseline='top';ctx.fillStyle='#ffffff';ctx.fillText(text,8,12);
+ const c=document.createElement('canvas');c.width=Math.ceil(width*quality.textScale);c.height=Math.ceil(height*quality.textScale);const ctx=c.getContext('2d');ctx.scale(quality.textScale,quality.textScale);ctx.font=`${type==='kicker'?500:400} ${fontSize}px Manrope`;ctx.textBaseline='top';ctx.fillStyle='#ffffff';ctx.fillText(text,8,12,width-16);
+ addWallLayer(c,width,height,role,top,delay,type);
+}
+function addWallLayer(c,width,height,role,top,delay,type){
+ const scale=2.58/1800;
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=Math.min(quality.anisotropy,renderer.capabilities.getMaxAnisotropy());
  const material=new THREE.ShaderMaterial({defines:{MOBILE_FAST:quality.mobile?1:0},uniforms:{uMap:{value:texture},uReveal:{value:0},uAlpha:{value:0},uTint:{value:new THREE.Color(palette[role])}},vertexShader:textVertex,fragmentShader:textFragment,transparent:true,depthWrite:false,toneMapped:false});
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width*scale,height*scale),material);
  const x=-.29-1.29+130*scale+width*scale/2;
  const y=1.6+1.15-top*scale-height*scale/2;
  mesh.position.set(x,y,-1.625);mesh.renderOrder=5;textGroup.add(mesh);
- textLayers.push({mesh,role,baseY:y,delay,duration:type==='title'?1.15:.85,travel:type==='title'?.12:.055});
+ textLayers.push({mesh,baseY:y,delay,duration:type==='title'?1.15:.85,travel:type==='title'?.12:.055});
+}
+function addProjectPlaceholders() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 750;
+  canvas.height = 165;
+  const context = canvas.getContext('2d');
+  for (let i = 0; i < 3; i++) {
+    context.save();
+    context.translate(3 + i * 250, 3);
+    context.fillStyle = 'rgba(255,255,255,.10)';
+    context.fillRect(0, 0, 226, 158);
+    context.strokeStyle = 'rgba(255,255,255,.46)';
+    context.lineWidth = 3;
+    context.strokeRect(0, 0, 226, 158);
+    context.beginPath();
+    context.moveTo(72, 105);
+    context.lineTo(99, 76);
+    context.lineTo(119, 93);
+    context.lineTo(142, 66);
+    context.lineTo(158, 105);
+    context.closePath();
+    context.stroke();
+    context.beginPath();
+    context.arc(104, 58, 6, 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+  }
+  addWallLayer(canvas, 1200, 264, 'accent', 710, .65);
 }
 function buildText(i){
  if(!textGroup)return;disposeText();const data=floors[i],portrait=mobile();
- makeText(`0${i+1}  /  ${data.kicker}`,portrait?39:25,'kicker',170,.04,'kicker');
+ if (data.kicker) makeText(`${data.number}  /  ${data.kicker}`,portrait?39:25,'kicker',170,.04,'kicker');
  data.lines.forEach((line,j)=>makeText(line,portrait?178:148,j===data.lines.length-1?'accent':'title',318+j*(portrait?184:157),.18+j*.16,'title'));
- const bodyY=data.lines.length===2?748:portrait?938:888;
- const mobileBodies=[['Поставка и монтаж лифтов.','Обслуживание и модернизация.'],['Поставка и монтаж','Обслуживание','Модернизация'],['Представители ЩЛЗ','и Могилёвского завода.','Работаем по всей России.'],['8 952 907-83-66','maxotin08@mail.ru','Новосибирск, Гоголя, 237']];
- const body=portrait?mobileBodies[i]:data.body;
+ const projects = data.anchor === '#objects';
+ if (projects) addProjectPlaceholders();
+ const bodyY=projects?1060:data.lines.length===2?748:portrait?938:888;
+ const body=portrait?(data.mobileBody ?? data.body):data.body;
  body.forEach((line,j)=>makeText(line,portrait?62:40,'body',bodyY+j*(portrait?86:62),.65+j*.09));
  makeText(data.action+'     ↗',portrait?54:30,'action',1253,.95);
  updateAccessible(i);drawDisplay(i);
@@ -129,12 +227,31 @@ function initContent(){
  panelBrand.userData.canvas=brandCanvas;cabinLayout.panel.add(panelBrand);panelBrand.position.set(0,.71,.026);drawPanelBrand();
  buildText(0);
 }
-function drawDisplay(i,travelling=false){if(!screenPlane)return;const c=screenPlane.userData.canvas,ctx=c.getContext('2d');ctx.fillStyle=palette.displayBg;ctx.fillRect(0,0,320,180);ctx.textBaseline='middle';ctx.fillStyle=palette.display;ctx.font='400 110px Manrope';ctx.fillText('0'+(i+1),35,96);ctx.font='400 65px Manrope';const offset=travelling?Math.sin(sceneTime*7)*7:0;ctx.globalAlpha=travelling?.65+.35*Math.sin(sceneTime*6):1;ctx.fillText(travelling&&trip?.direction<0?'↓':'↑',205,96+offset);ctx.globalAlpha=1;screenPlane.material.map.needsUpdate=true;}
+function drawDisplay(i, travelling = false) {
+  if (!screenPlane) return;
+  const ctx = screenPlane.userData.canvas.getContext('2d');
+  const floor = floors[i];
+  ctx.fillStyle = palette.displayBg;
+  ctx.fillRect(0, 0, 320, 180);
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = palette.display;
+  ctx.font = '500 88px Manrope';
+  ctx.fillText(floor.number, 30, 71);
+  if (travelling) {
+    ctx.font = '400 65px Manrope';
+    ctx.globalAlpha = .65 + .35 * Math.sin(sceneTime * 6);
+    ctx.fillText(trip?.direction < 0 ? '↓' : '↑', 220, 71 + Math.sin(sceneTime * 7) * 7);
+    ctx.globalAlpha = 1;
+  }
+  ctx.font = '600 28px Manrope';
+  ctx.fillText(floor.label.toUpperCase(), 30, 141, 260);
+  screenPlane.material.map.needsUpdate = true;
+}
 function drawPanelBrand(){
  if(!panelBrand)return;const c=panelBrand.userData.canvas,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffffff';ctx.font='700 37px Manrope';ctx.fillText('ЛИФТ МОНТАЖ',256,43);ctx.font='600 29px Manrope';ctx.fillText('СЕРВИС',256,89);panelBrand.material.color.set(palette.label);panelBrand.material.map.needsUpdate=true;
 }
 function applySceneTheme(){
- palette=getTheme().scene;scene.background.set(palette.background);scene.fog.color.set(palette.background);
+ scene.background.set(palette.background);scene.fog.color.set(palette.background);
  scene.traverse(object=>{
   if(object.isHemisphereLight){object.color.set(palette.sky);object.groundColor.set(palette.ground);}
   else if(object.isLight)object.color.set(object.userData.themeRole==='accent'?palette.sideLight:palette.light);
@@ -153,7 +270,6 @@ function applySceneTheme(){
  corridorGroup?.traverse(object=>{if(!object.isMesh)return;const m=object.material;if(m.uniforms?.uColor)m.uniforms.uColor.value.set(palette.ribbon);else if(m.name==='CORRIDOR_FRAME')m.color.set(palette.frame);else if(m.name==='CORRIDOR_FLOOR')m.color.set(palette.floor);});
  if(mirror)mirror.material.uniforms.color.value.set(palette.mirror);
  if(veil)veil.material.color.set(palette.veil);
- textLayers.forEach(layer=>layer.mesh.material.uniforms.uTint.value.set(palette[layer.role]));
  drawDisplay(selected,!!trip);drawPanelBrand();reflectionDirty=true;
 }
 function addBox(w,h,d,x,y,z,material){const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);corridorGroup.add(mesh);return mesh;}
@@ -222,11 +338,13 @@ async function init(){
   if(m.aoMap)m.aoMapIntensity=.6;
  });
  ['Door_Left','Door_Right','Mirror_Back','Panel_Brand'].forEach(name=>{const door=model.getObjectByName(name);if(door)door.visible=false});
- controls=Array.from({length:4},(_,i)=>model.getObjectByName('Button_'+i));leds=Array.from({length:4},(_,i)=>{const led=model.getObjectByName('LED_'+i);led.material=led.material.clone();return led});
- cabinLayout=createCabinLayout(model,controls,leds,model.getObjectByName('Rear_Wood').material);
- controls.forEach(()=>controlPositions.push(new THREE.Vector3()));
- batchStatic(model,new Set(cabinLayout.panelMeshes));batchStatic(cabinLayout.panel,new Set([...controls,...leds]));setupCorridor();batchStatic(corridorGroup);initMirror();
  await Promise.all([document.fonts.ready,document.fonts.load('400 148px Manrope'),document.fonts.load('500 30px Manrope'),...Array.from(document.querySelectorAll('.door-leaf img'),image=>image.decode().catch(()=>{}))]);
+ cabinLayout=createCabinLayout(model,floors,model.getObjectByName('Rear_Wood').material,palette);
+ leds=cabinLayout.leds;
+ floors.forEach(()=>controlPositions.push(new THREE.Vector3()));
+ batchStatic(cabinLayout.panel, new Set(leds));
+ batchStatic(model, new Set(cabinLayout.panel.children));
+ setupCorridor();batchStatic(corridorGroup);initMirror();
  reducedMotion=document.documentElement.dataset.motion==='reduced';
  initContent();applySceneTheme();resize();progress(96);
  camera.position.set(0,1.58,cameraDistance());camera.lookAt(compactView()?.035:0,1.52,-1.6);camera.updateMatrixWorld();
@@ -237,8 +355,10 @@ async function init(){
 }
 function resize(){
  if(!renderer)return;const w=hero.clientWidth,h=hero.clientHeight;
- if(w!==viewWidth||h!==viewHeight){viewWidth=w;viewHeight=h;renderer.setPixelRatio(renderRatio(quality,w,h));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();navButtons.forEach(button=>{button.style.width='48px';button.style.height='44px'});resizeMirror();}
- cabinLayout?.setCompact(compactView(),viewWidth);controls.forEach((control,i)=>control.getWorldPosition(controlPositions[i]));
+ if(w!==viewWidth||h!==viewHeight){viewWidth=w;viewHeight=h;renderer.setPixelRatio(renderRatio(quality,w,h));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();resizeMirror();}
+ cabinLayout?.setCompact(compactView(),viewWidth);
+ if (cabinLayout) cabinLayout.panel.visible = !dockedPanel.matches;
+ cabinLayout?.centers.forEach((position, i) => controlPositions[i].copy(position).applyMatrix4(cabinLayout.panel.matrixWorld));
  if(textGroup){textGroup.scale.set(compactView()?.88:1,compactView()?.88:1,1);textGroup.position.set(compactView()?.09:0,compactView()?.18:0,0);textGroup.updateMatrixWorld(true);}
  if(textGroup&&lastPortrait!==mobile()){lastPortrait=mobile();buildText(selected);revealStart=sceneTime-5;}
  requestRender();
@@ -247,8 +367,8 @@ window.addEventListener('resize',resize);
 function project(point){tmp.copy(point).project(camera);return{x:(tmp.x*.5+.5)*viewWidth,y:(-.5*tmp.y+.5)*viewHeight};}
 function place(element,point,index){const old=uiPositions[index];if(!old||Math.abs(old.x-point.x)>.1||Math.abs(old.y-point.y)>.1){element.style.transform=`translate3d(${point.x.toFixed(2)}px,${point.y.toFixed(2)}px,0) translate(-50%,-50%)`;uiPositions[index]=point;}}
 function anchorUI(){
- controlPositions.forEach((position,i)=>place(navButtons[i],project(position),i));
- const p=project(new THREE.Vector3(-1.38,.94,-1.60).applyMatrix4(textGroup.matrixWorld)),q=project(new THREE.Vector3(-.48,.94,-1.60).applyMatrix4(textGroup.matrixWorld));place($('#wall-action'),{x:(p.x+q.x)*.5,y:p.y},4);const width=Math.abs(q.x-p.x);if(Math.abs(($('#wall-action').dataset.width||0)-width)>1){$('#wall-action').style.width=width+'px';$('#wall-action').dataset.width=width;}
+ if (!dockedPanel.matches) controlPositions.forEach((position,i)=>place(navButtons[i],project(position),i));
+ const p=project(new THREE.Vector3(-1.38,.89,-1.60).applyMatrix4(textGroup.matrixWorld)),q=project(new THREE.Vector3(-.18,.89,-1.60).applyMatrix4(textGroup.matrixWorld));place(wallAction,{x:(p.x+q.x)*.5,y:p.y},navButtons.length);const width=Math.abs(q.x-p.x);if(Math.abs((wallAction.dataset.width||0)-width)>1){wallAction.style.width=width+'px';wallAction.dataset.width=width;}
 }
 function requestRender(){dirty=true;if(!rafId&&graphicsReady&&renderer&&textGroup&&heroVisible&&!document.hidden){lastSimulation=0;rafId=requestAnimationFrame(render);}}
 function nextFrame(){if(!rafId&&heroVisible&&!document.hidden)rafId=requestAnimationFrame(render);}
