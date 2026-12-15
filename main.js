@@ -42,9 +42,9 @@ const floors = [
     body: ['Оценим состояние оборудования', 'и подберём решение для обновления.'],
     action: 'Подробнее об услуге', anchor: '#modernization'},
   {label: 'Каталог', lines: ['Каталог', 'оборудования.'],
-    body: ['Лифты и варианты отделки кабин.', 'Каталог доступен в PDF.'],
+    body: ['Каталоги оборудования в PDF.', 'Модели лифтов и варианты отделки.'],
     action: 'Открыть раздел', anchor: '#catalog'},
-  {label: 'Объекты', lines: ['Объекты'], body: ['Фото проектов появятся здесь.'],
+  {label: 'Объекты', lines: ['Объекты'], body: ['Примеры установок малых грузовых лифтов.'],
     action: 'Смотреть объекты', anchor: '#objects'},
   {label: 'Компания', kicker: 'КОМПАНИЯ', lines: ['Из Сибири.', 'По всей', 'России.'],
     body: ['Представители ЩЛЗ и Могилёвского завода.', 'Комплексный подход к лифтовым проектам.'],
@@ -167,47 +167,43 @@ function makeText(text,fontSize,role,top,delay,type='normal'){
 function addWallLayer(c,width,height,role,top,delay,type){
  const scale=2.58/1800;
  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.generateMipmaps=true;texture.anisotropy=Math.min(quality.anisotropy,renderer.capabilities.getMaxAnisotropy());
- const material=new THREE.ShaderMaterial({defines:{MOBILE_FAST:quality.mobile?1:0},uniforms:{uMap:{value:texture},uReveal:{value:0},uAlpha:{value:0},uTint:{value:new THREE.Color(palette[role])}},vertexShader:textVertex,fragmentShader:textFragment,transparent:true,depthWrite:false,toneMapped:false});
+ const material=new THREE.ShaderMaterial({defines:{MOBILE_FAST:quality.mobile?1:0},uniforms:{uMap:{value:texture},uReveal:{value:0},uAlpha:{value:0},uTint:{value:new THREE.Color(palette[role] ?? 0xffffff)}},vertexShader:textVertex,fragmentShader:textFragment,transparent:true,depthWrite:false,toneMapped:false});
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width*scale,height*scale),material);
  const x=-.29-1.29+130*scale+width*scale/2;
  const y=1.6+1.15-top*scale-height*scale/2;
  mesh.position.set(x,y,-1.625);mesh.renderOrder=5;textGroup.add(mesh);
  textLayers.push({mesh,baseY:y,delay,duration:type==='title'?1.15:.85,travel:type==='title'?.12:.055});
+ return mesh;
 }
-function addProjectPlaceholders() {
+function addProjectPreview() {
+  const photos = Array.from(document.querySelectorAll('.project-photo img')).slice(0, 3);
   const canvas = document.createElement('canvas');
   canvas.width = 750;
   canvas.height = 165;
   const context = canvas.getContext('2d');
-  for (let i = 0; i < 3; i++) {
-    context.save();
-    context.translate(3 + i * 250, 3);
-    context.fillStyle = 'rgba(255,255,255,.10)';
-    context.fillRect(0, 0, 226, 158);
-    context.strokeStyle = 'rgba(255,255,255,.46)';
-    context.lineWidth = 3;
-    context.strokeRect(0, 0, 226, 158);
-    context.beginPath();
-    context.moveTo(72, 105);
-    context.lineTo(99, 76);
-    context.lineTo(119, 93);
-    context.lineTo(142, 66);
-    context.lineTo(158, 105);
-    context.closePath();
-    context.stroke();
-    context.beginPath();
-    context.arc(104, 58, 6, 0, Math.PI * 2);
-    context.stroke();
-    context.restore();
-  }
-  addWallLayer(canvas, 1200, 264, 'accent', 710, .65);
+  const layer = addWallLayer(canvas, 1200, 264, null, 710, .65);
+  photos.forEach((photo, index) => {
+    const image = new Image();
+    image.src = photo.src;
+    image.decode().then(() => {
+      if (!layer.parent) return;
+      const width = 228, height = 153;
+      const cropWidth = image.naturalHeight * width / height;
+      context.drawImage(image, (image.naturalWidth - cropWidth) / 2, 0,
+        cropWidth, image.naturalHeight, 4 + index * 250, 6, width, height);
+      layer.material.uniforms.uMap.value.needsUpdate = true;
+      requestRender();
+    }).catch(() => {
+      // The gallery link stays usable if a preview image cannot be decoded.
+    });
+  });
 }
 function buildText(i){
  if(!textGroup)return;disposeText();const data=floors[i],portrait=mobile();
  if (data.kicker) makeText(`${data.number}  /  ${data.kicker}`,portrait?39:25,'kicker',170,.04,'kicker');
  data.lines.forEach((line,j)=>makeText(line,portrait?178:148,j===data.lines.length-1?'accent':'title',318+j*(portrait?184:157),.18+j*.16,'title'));
  const projects = data.anchor === '#objects';
- if (projects) addProjectPlaceholders();
+ if (projects) addProjectPreview();
  const bodyY=projects?1060:data.lines.length===2?748:portrait?938:888;
  const body=portrait?(data.mobileBody ?? data.body):data.body;
  body.forEach((line,j)=>makeText(line,portrait?62:40,'body',bodyY+j*(portrait?86:62),.65+j*.09));

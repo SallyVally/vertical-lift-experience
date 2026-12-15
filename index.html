@@ -7,7 +7,7 @@
 <link rel="preload" href="./assets/door-left.png" as="image" media="(min-width:801px) and (pointer:fine)"><link rel="preload" href="./assets/door-right.png" as="image" media="(min-width:801px) and (pointer:fine)">
 <link rel="preload" href="./assets/mobile/door-left.webp" as="image" media="(max-width:800px), (pointer:coarse)"><link rel="preload" href="./assets/mobile/door-right.webp" as="image" media="(max-width:800px), (pointer:coarse)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=floors-6"><script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<link rel="stylesheet" href="./style.css?v=materials-7"><script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 </head><body class="is-loading">
 <div class="door-loader" id="door-loader" aria-label="Загрузка сайта">
  <div class="door-leaf door-left"><picture><source media="(max-width:800px), (pointer:coarse)" srcset="./assets/mobile/door-left.webp" type="image/webp"><img src="./assets/door-left.png" alt=""></picture></div>
@@ -40,16 +40,47 @@
 <article class="service-card reveal" id="maintenance"><div class="card-heading"><span>03</span><h3>Обслуживание</h3></div><p>Регулярное внимание к состоянию лифта на протяжении его эксплуатации.</p><details><summary>Что входит <span aria-hidden="true">+</span></summary><ul><li>Плановые осмотры</li><li>Профилактические работы</li><li>Техническое сопровождение</li></ul></details><a class="button button-outline" href="#contact" data-service="Обслуживание">Заказать обслуживание <span>↗</span></a></article>
 <article class="service-card reveal" id="modernization"><div class="card-heading"><span>04</span><h3>Модернизация</h3></div><p>Обновление оборудования под задачи здания и его владельца.</p><details><summary>Что входит <span aria-hidden="true">+</span></summary><ul><li>Оценка текущего оборудования</li><li>Подбор решения для обновления</li><li>Согласование состава работ</li></ul></details><a class="button button-outline" href="#contact" data-service="Модернизация">Обсудить обновление <span>↗</span></a></article>
 </div>
- <aside class="catalog-card reveal" id="catalog" aria-label="Каталог оборудования">
-  <a class="catalog-cover" href="./documents/catalog-a4.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer" aria-label="Открыть каталог оборудования в PDF, новая вкладка"><img src="./assets/catalog-cover.jpg" alt="Обложка каталога Лифт Монтаж Сервис" width="358" height="506" loading="lazy" decoding="async"></a>
-  <div class="catalog-content">
-   <p class="eyebrow">КАТАЛОГ ОБОРУДОВАНИЯ</p>
-   <h3>Каталог лифтового оборудования</h3>
-   <p class="catalog-description">Посмотрите каталог «Лифт Монтаж Сервис» и обсудите подходящее решение для вашего объекта.</p>
-   <p class="catalog-meta">PDF · 4 страницы · 28 МБ</p>
-   <div class="catalog-actions"><a class="button button-primary" href="./documents/catalog-a4.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer">Открыть каталог <span>↗</span></a><a class="button button-outline" href="./documents/catalog-a4.pdf" type="application/pdf" download="Каталог А4.pdf">Скачать PDF <span>↓</span></a></div>
+ <section class="catalog-library" id="catalog" aria-labelledby="catalog-title">
+  <h3 id="catalog-title">Каталоги оборудования</h3>
+  <article class="catalog-card">
+   <a class="catalog-cover" href="./documents/catalog-a4.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer" aria-label="Открыть каталог «Лифт Монтаж Сервис» в новой вкладке"><img src="./assets/catalog-cover.jpg" alt="" width="358" height="506" loading="lazy" decoding="async"></a>
+   <div class="catalog-content">
+    <h4>Лифт Монтаж Сервис</h4>
+    <p class="catalog-description">О компании, поставке и монтаже лифтов, а также вариантах отделки кабин.</p>
+    <p class="catalog-meta">PDF · 4 страницы · 28 МБ</p>
+    <div class="catalog-actions" aria-label="Каталог «Лифт Монтаж Сервис»">
+     <a class="button button-primary" href="./documents/catalog-a4.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer">Открыть каталог</a>
+     <a class="button button-outline" href="./documents/catalog-a4.pdf" type="application/pdf" download="Каталог А4.pdf">Скачать PDF</a>
+    </div>
+   </div>
+  </article>
+  <div class="catalog-supplements">
+   <article class="catalog-card">
+    <a class="catalog-cover" href="./documents/shlz-catalog-2026.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer" aria-label="Открыть каталог ЩЛЗ в новой вкладке"><img src="./assets/shlz-catalog-cover.jpg" alt="" width="387" height="548" loading="lazy" decoding="async"></a>
+    <div class="catalog-content">
+     <h4>Каталог продукции ЩЛЗ</h4>
+     <p class="catalog-description">Пассажирские, грузовые, больничные и другие лифты. Издание 2026 года.</p>
+     <p class="catalog-meta">PDF · 13 МБ · <a class="catalog-source" href="https://www.shlz.ru/upload/shlz/catalog_shlz.pdf" target="_blank" rel="noopener noreferrer">Источник: АО «Щербинский лифтостроительный завод»</a></p>
+     <div class="catalog-actions" aria-label="Каталог продукции ЩЛЗ">
+      <a class="button button-primary" href="./documents/shlz-catalog-2026.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer">Открыть каталог</a>
+      <a class="button button-outline" href="./documents/shlz-catalog-2026.pdf" type="application/pdf" download="Каталог продукции ЩЛЗ 2026.pdf">Скачать PDF</a>
+     </div>
+    </div>
+   </article>
+   <article class="catalog-card">
+    <a class="catalog-cover" href="./documents/small-goods-lifts.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer" aria-label="Открыть подборку малых грузовых лифтов в новой вкладке"><img src="./assets/projects/round-tower.webp" alt="" width="1080" height="691" loading="lazy" decoding="async"></a>
+    <div class="catalog-content">
+     <h4>Малые грузовые лифты</h4>
+     <p class="catalog-description">Фотографии установок в ресторанах, лабораториях и других зданиях.</p>
+     <p class="catalog-meta">PDF · 7 страниц · 1,6 МБ</p>
+     <div class="catalog-actions" aria-label="Малые грузовые лифты">
+      <a class="button button-primary" href="./documents/small-goods-lifts.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer">Открыть подборку</a>
+      <a class="button button-outline" href="./documents/small-goods-lifts.pdf" type="application/pdf" download="Малые грузовые лифты.pdf">Скачать PDF</a>
+     </div>
+    </div>
+   </article>
   </div>
- </aside>
+ </section>
 </section>
 <section class="solutions section" id="solutions">
  <div class="section-top"><span>02 / ОБЪЕКТЫ</span><span>РЕШЕНИЕ НАЧИНАЕТСЯ С ЗАДАЧИ</span></div>
@@ -61,12 +92,34 @@
 </div>
  <div class="project-gallery" id="objects">
   <h3>Объекты</h3>
-  <p>Здесь появятся фотографии выполненных проектов.</p>
+  <p>Примеры установок малых грузовых лифтов.</p>
   <div class="project-grid">
-   <div class="project-placeholder" aria-hidden="true"></div>
-   <div class="project-placeholder" aria-hidden="true"></div>
-   <div class="project-placeholder" aria-hidden="true"></div>
+   <figure class="project-card">
+    <a class="project-photo" href="./assets/projects/round-tower.webp" target="_blank" rel="noopener noreferrer"><img src="./assets/projects/round-tower.webp" alt="Грузовой лифт в ресторане «Круглая башня»" width="1080" height="691" loading="lazy" decoding="async"></a>
+    <figcaption>Ресторан «Круглая башня» <span>Выборг</span></figcaption>
+   </figure>
+   <figure class="project-card">
+    <a class="project-photo" href="./assets/projects/restaurant-carriage.webp" target="_blank" rel="noopener noreferrer"><img src="./assets/projects/restaurant-carriage.webp" alt="Грузовой лифт в вагоне-ресторане" width="1080" height="682" loading="lazy" decoding="async"></a>
+    <figcaption>Двухэтажный вагон-ресторан <span>Москва</span></figcaption>
+   </figure>
+   <figure class="project-card">
+    <a class="project-photo" href="./assets/projects/helix.webp" target="_blank" rel="noopener noreferrer"><img src="./assets/projects/helix.webp" alt="Шахта и панель управления лифта в лаборатории «Хеликс»" width="1080" height="710" loading="lazy" decoding="async"></a>
+    <figcaption>Лаборатория «Хеликс» <span>Краснодар, Екатеринбург, Новосибирск</span></figcaption>
+   </figure>
+   <figure class="project-card">
+    <a class="project-photo" href="./assets/projects/private-cottage.webp" target="_blank" rel="noopener noreferrer"><img src="./assets/projects/private-cottage.webp" alt="Грузовой лифт в частном коттедже" width="1080" height="687" loading="lazy" decoding="async"></a>
+    <figcaption>Частный коттедж <span>Москва</span></figcaption>
+   </figure>
+   <figure class="project-card">
+    <a class="project-photo" href="./assets/projects/tapiola.webp" target="_blank" rel="noopener noreferrer"><img src="./assets/projects/tapiola.webp" alt="Грузовой лифт на базе отдыха «Тапиола»" width="1080" height="693" loading="lazy" decoding="async"></a>
+    <figcaption>База отдыха «Тапиола» <span>Выборг</span></figcaption>
+   </figure>
+   <figure class="project-card">
+    <a class="project-photo" href="./assets/projects/hospital.webp" target="_blank" rel="noopener noreferrer"><img src="./assets/projects/hospital.webp" alt="Шахтная дверь лифта в операционном блоке больницы" width="1080" height="682" loading="lazy" decoding="async"></a>
+    <figcaption>Операционный блок больницы <span>Санкт-Петербург</span></figcaption>
+   </figure>
   </div>
+  <a class="button button-ghost project-document" href="./documents/small-goods-lifts.pdf" type="application/pdf" target="_blank" rel="noopener noreferrer">Полная подборка в PDF</a>
  </div>
 </section>
 <section class="approach section" id="approach">
@@ -98,4 +151,4 @@
 </main>
 <footer class="site-footer"><a class="footer-wordmark" href="#experience" aria-label="Лифт Монтаж Сервис — наверх">ЛИФТ МОНТАЖ<br>СЕРВИС <span>↗</span></a><div class="footer-links"><nav aria-label="Навигация внизу страницы"><a href="#services">Услуги</a><a href="#catalog">Каталог</a><a href="#objects">Объекты</a><a href="#approach">Компания</a><a href="#contact">Контакты</a></nav><a href="tel:+79529078366">Позвонить ↗</a><a href="mailto:maxotin08@mail.ru">Написать ↗</a><a href="#experience">Наверх ↑</a></div><div class="footer-meta"><span>© 2026 ЛИФТ МОНТАЖ СЕРВИС</span><span>НОВОСИБИРСК · ПРОЕКТЫ ПО РОССИИ</span></div></footer>
 <noscript><style>.door-loader{display:none}body{overflow:auto!important}#fallback{display:block!important}#request-form{display:none}</style></noscript>
-<script type="module" src="./main.js?v=floors-6"></script><script type="module" src="./page.js?v=floors-6"></script></body></html>
+<script type="module" src="./main.js?v=materials-7"></script><script type="module" src="./page.js?v=floors-6"></script></body></html>

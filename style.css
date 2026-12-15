@@ -20,14 +20,39 @@ html[data-motion="reduced"]{scroll-behavior:auto}html[data-motion="reduced"] *,h
 
 .company-layout>div{min-width:0}@media(max-width:600px){.manufacturer{gap:16px}.manufacturer strong{font-size:clamp(22px,7.3vw,30px)}}
 
+.catalog-library {
+  margin-top: clamp(42px, 7vw, 82px);
+}
+
+.catalog-library > h3 {
+  margin: 0 0 24px;
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+
 .catalog-card {
   display: grid;
   grid-template-columns: 132px minmax(0, 1fr);
   align-items: center;
   gap: 40px;
-  margin-top: 45px;
   padding: 32px;
   border: 1px solid var(--paper-line);
+}
+
+.catalog-supplements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.catalog-supplements .catalog-card {
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  padding: 24px;
 }
 
 .catalog-cover {
@@ -41,16 +66,16 @@ html[data-motion="reduced"]{scroll-behavior:auto}html[data-motion="reduced"] *,h
   height: auto;
 }
 
-.catalog-content .eyebrow {
-  margin-bottom: 14px;
-}
-
-.catalog-content h3 {
+.catalog-content h4 {
   margin: 0;
   font-size: clamp(25px, 3vw, 40px);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -.04em;
+}
+
+.catalog-supplements h4 {
+  font-size: clamp(22px, 2.4vw, 32px);
 }
 
 .catalog-description {
@@ -65,6 +90,12 @@ html[data-motion="reduced"]{scroll-behavior:auto}html[data-motion="reduced"] *,h
   margin: 0 0 22px;
   color: var(--muted);
   font-size: 11px;
+  line-height: 1.6;
+}
+
+.catalog-source {
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 .catalog-actions {
@@ -104,27 +135,52 @@ html[data-motion="reduced"]{scroll-behavior:auto}html[data-motion="reduced"] *,h
   gap: 16px;
 }
 
-.project-placeholder {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 4 / 3;
+.project-card {
+  min-width: 0;
+  margin: 0;
   border: 1px solid var(--line);
-  background:
-    linear-gradient(#ffffff06 1px, transparent 1px) 50% 50% / 20px 20px,
-    linear-gradient(90deg, #ffffff06 1px, transparent 1px) 50% 50% / 20px 20px,
-    var(--surface);
+  background: var(--surface);
 }
 
-.project-placeholder::before {
-  content: '';
-  width: clamp(22px, 4vw, 44px);
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--accent-soft);
-  opacity: .58;
-  background:
-    radial-gradient(circle, var(--accent-soft) 24%, transparent 28%) 23% 23% / 20% 25% no-repeat,
-    linear-gradient(135deg, transparent 48%, var(--accent-soft) 49% 53%, transparent 55%) 20% 100% / 54% 63% no-repeat,
-    linear-gradient(43deg, transparent 47%, var(--accent-soft) 48% 51%, transparent 53%) 100% 100% / 48% 72% no-repeat;
+.project-photo {
+  display: block;
+  overflow: hidden;
+}
+
+.project-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: transform .6s ease;
+}
+
+.project-photo:hover img {
+  transform: scale(1.04);
+}
+
+.project-card figcaption {
+  padding: 18px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.project-card figcaption span {
+  display: block;
+  margin-top: 6px;
+  color: var(--soft);
+  font-size: 13px;
+}
+
+.project-document {
+  margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .catalog-supplements {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (orientation: landscape) and (max-height: 640px) {
@@ -159,11 +215,11 @@ html[data-motion="reduced"]{scroll-behavior:auto}html[data-motion="reduced"] *,h
 }
 
 @media (max-width: 600px) {
-  .catalog-card {
+  .catalog-card,
+  .catalog-supplements .catalog-card {
     grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
+    gap: 22px;
     padding: 25px 21px;
-    margin-top: 30px;
   }
 
   .catalog-cover {
@@ -182,6 +238,7 @@ html[data-motion="reduced"]{scroll-behavior:auto}html[data-motion="reduced"] *,h
   }
 
   .project-grid {
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
